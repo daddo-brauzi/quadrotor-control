@@ -14,7 +14,7 @@ clc
 % 'position_pid' : cascaded position control (6 PID blocks, rotor saturation)
 model = 'position_pid';
 
-saveGif  = true;   % true -> also writes <repo>/media/animation_<model>.gif
+saveGif  = false;   % true -> also writes <repo>/media/animation_<model>.gif
 fps      = 15;      % frames per second of the animation
 speedup  = 2;       % 2 -> the animation runs twice as fast as real time
 animWindow = [0 20];  % simulated time interval shown in the animation [s]
