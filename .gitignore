@@ -1,0 +1,22 @@
+# MATLAB autosave and backup files
+*.asv
+*.m~
+
+# Simulink cache and build artifacts (regenerated automatically)
+*.slxc
+slprj/
+*_grt_rtw/
+*_ert_rtw/
+
+# Simulink autosave and backup
+*.autosave
+*.slx.r20*
+*.bak
+
+# MATLAB-generated data
+*.mat
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store
