@@ -12,7 +12,7 @@ feedback, and a set of six PID controllers with filtered derivative and rotor sp
 ## Highlights
 
 - **Full nonlinear dynamics**: Euler–Lagrange model with the configuration-dependent inertia matrix
-  $J(\eta)$ and the Coriolis matrix $C(\eta,\dot\eta)$, linear aerodynamic drag, gimbal-lock analysis.
+  $`J(\eta)`$ and the Coriolis matrix $`C(\eta,\dot\eta)`$, linear aerodynamic drag, gimbal-lock analysis.
 - **Underactuated system**: 6 degrees of freedom driven by only 4 inputs (rotor speeds),
   handled with a cascaded inner/outer loop architecture.
 - **Two controller designs**: analytical PD tuning on the linearized dynamics (natural frequency
@@ -24,36 +24,36 @@ feedback, and a set of six PID controllers with filtered derivative and rotor sp
 
 ## Model
 
-State: position $\xi = (x, y, z)$ in the inertial frame and Euler angles $\eta = (\phi, \theta, \psi)$
-(roll, pitch, yaw), $Q = (\xi, \eta, \dot\xi, \dot\eta) \in \mathbb{R}^{12}$.
-Inputs: the four rotor angular speeds $\omega_1, \dots, \omega_4$.
+State: position $`\xi = (x, y, z)`$ in the inertial frame and Euler angles $`\eta = (\phi, \theta, \psi)`$
+(roll, pitch, yaw), $`Q = (\xi, \eta, \dot\xi, \dot\eta) \in \mathbb{R}^{12}`$.
+Inputs: the four rotor angular speeds $`\omega_1, \dots, \omega_4`$.
 
-Each rotor produces a thrust $f_i = k\,\omega_i^2$ and a reaction torque $\tau_{M_i} = b\,\omega_i^2$, giving
+Each rotor produces a thrust $`f_i = k \omega_i^2`$ and a reaction torque $`\tau_{M_i} = b \omega_i^2`$, giving
 
-$$
+```math
 T = k \sum_{i=1}^{4} \omega_i^2, \qquad
 \tau_B = \begin{pmatrix} l k (\omega_4^2 - \omega_2^2) \\ l k (\omega_3^2 - \omega_1^2) \\ b(\omega_1^2 - \omega_2^2 + \omega_3^2 - \omega_4^2) \end{pmatrix}.
-$$
+```
 
-**Translational dynamics** (Newton, with linear drag $A = \mathrm{diag}(A_x, A_y, A_z)$):
+**Translational dynamics** (Newton, with linear drag $`A = \mathrm{diag}(A_x, A_y, A_z)`$):
 
-$$
-m\ddot\xi = -m g\, e_3 + T\, R(\eta)\, e_3 - A\dot\xi
-$$
+```math
+m\ddot\xi = -m g  e_3 + T  R(\eta)  e_3 - A\dot\xi
+```
 
 **Rotational dynamics** (Euler–Lagrange):
 
-$$
-J(\eta)\,\ddot\eta + C(\eta,\dot\eta)\,\dot\eta = \tau_B
+```math
+J(\eta) \ddot\eta + C(\eta,\dot\eta) \dot\eta = \tau_B
 \quad\Longrightarrow\quad
-\ddot\eta = J(\eta)^{-1}\big(\tau_B - C(\eta,\dot\eta)\,\dot\eta\big)
-$$
+\ddot\eta = J(\eta)^{-1}\big(\tau_B - C(\eta,\dot\eta) \dot\eta\big)
+```
 
-where $J(\eta) = W_\eta^\top I\, W_\eta$ and $W_\eta$ maps Euler angle rates to body angular rates.
-$J$ becomes singular at $\theta = \pm\pi/2$ (gimbal lock); in simulation its inverse is
-regularized with a small Tikhonov term $J + \varepsilon I_3$.
+where $`J(\eta) = W_\eta^\top I  W_\eta`$ and $`W_\eta`$ maps Euler angle rates to body angular rates.
+$`J`$ becomes singular at $`\theta = \pm\pi/2`$ (gimbal lock); in simulation its inverse is
+regularized with a small Tikhonov term $`J + \varepsilon I_3`$.
 
-**Motor mixing**: given the desired $T$ and $\tau_B$, the rotor speeds are obtained by inverting
+**Motor mixing**: given the desired $`T`$ and $`\tau_B`$, the rotor speeds are obtained by inverting
 the two relations above (closed form, see the report).
 
 Physical parameters (mass 0.468 kg, arm length 0.225 m, …) are taken from Luukkonen (2011).
@@ -64,27 +64,27 @@ Physical parameters (mass 0.468 kg, arm length 0.225 m, …) are taken from Luuk
   <img src="media/block_diagrams/controller.png" width="800" alt="Cascaded controller: outer position loop and inner attitude/altitude loop">
 </p>
 
-- **Inner loop** (fast): controls altitude $z$ and the three angles $\phi, \theta, \psi$,
-  producing the total thrust $T$ and the body torques $\tau_B$.
-- **Outer loop** (slow): controls the horizontal position $x, y$ by generating the attitude
-  references $\phi_d, \theta_d$ for the inner loop (saturated at ±10°).
+- **Inner loop** (fast): controls altitude $`z`$ and the three angles $`\phi, \theta, \psi`$,
+  producing the total thrust $`T`$ and the body torques $`\tau_B`$.
+- **Outer loop** (slow): controls the horizontal position $`x, y`$ by generating the attitude
+  references $`\phi_d, \theta_d`$ for the inner loop (saturated at ±10°).
 
 The cascade relies on time-scale separation: the attitude dynamics are much faster than the
 translational ones.
 
-| Controlled variable | $K_P$ | $K_D$ | $N$ (derivative filter) | $K_I$ |
+| Controlled variable | $`K_P`$ | $`K_D`$ | $`N`$ (derivative filter) | $`K_I`$ |
 |---|---|---|---|---|
-| $\phi$, $\theta$ | 0.15 | 0.5 | 100 | 0 |
-| $\psi$ | 0.025 | 0.1 | 100 | 0 |
-| $z$ | 1.5 | 0.5 | 100 | 1 |
-| $x$, $y$ | 0.03 | 0.2 | 100 | 0 |
+| $`\phi`$, $`\theta`$ | 0.15 | 0.5 | 100 | 0 |
+| $`\psi`$ | 0.025 | 0.1 | 100 | 0 |
+| $`z`$ | 1.5 | 0.5 | 100 | 1 |
+| $`x`$, $`y`$ | 0.03 | 0.2 | 100 | 0 |
 
-Tuning order: roll/pitch → yaw → altitude → position, increasing $K_P$ for speed, then $K_D$ for
-damping, and $K_I$ only where a steady-state offset remained (altitude, which must compensate gravity).
+Tuning order: roll/pitch → yaw → altitude → position, increasing $`K_P`$ for speed, then $`K_D`$ for
+damping, and $`K_I`$ only where a steady-state offset remained (altitude, which must compensate gravity).
 
 ## Results
 
-PID controller, initial state $\xi_0 = (4, 4, -5)$ m, $\eta_0 = (-10^\circ, -20^\circ, 10^\circ)$,
+PID controller, initial state $`\xi_0 = (4, 4, -5)`$ m, $`\eta_0 = (-10^\circ, -20^\circ, 10^\circ)`$,
 target: hover at the origin.
 
 <p align="center">
@@ -101,7 +101,7 @@ target: hover at the origin.
 </p>
 
 - **Rotor speeds** hit the 1000 rad/s saturation during the initial transient and settle at
-  ≈ 620 rad/s, which matches the theoretical hover speed $\omega_h = \sqrt{mg/(4k)} \approx 620.6$ rad/s.
+  ≈ 620 rad/s, which matches the theoretical hover speed $`\omega_h = \sqrt{mg/(4k)} \approx 620.6`$ rad/s.
 
 ## How to run
 
